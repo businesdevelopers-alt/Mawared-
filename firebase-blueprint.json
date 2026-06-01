@@ -1,0 +1,165 @@
+{
+  "entities": {
+    "GovDocument": {
+      "title": "Government Document",
+      "description": "Government documents and compliance registrations tracked in Mawared ERP",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier of the document"
+        },
+        "type": {
+          "type": "string",
+          "description": "Standard document type (e.g., commercial_registration, gosi, balady_license, etc.)"
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable label of the document"
+        },
+        "docNumber": {
+          "type": "string",
+          "description": "Official number assigned to the document"
+        },
+        "issueDate": {
+          "type": "string",
+          "description": "Official date of issue"
+        },
+        "expiryDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Standardized ISO expiry date"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status state (active, warning, expired)"
+        },
+        "daysLeft": {
+          "type": "integer",
+          "description": "Calculated days remaining until expiry"
+        }
+      },
+      "required": ["id", "type", "title", "docNumber", "expiryDate", "status"]
+    },
+    "Employee": {
+      "title": "Employee Profile",
+      "description": "Employee profile and payroll ledger record",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "department": {
+          "type": "string"
+        },
+        "salary": {
+          "type": "number"
+        },
+        "joinDate": {
+          "type": "string"
+        },
+        "nationality": {
+          "type": "string",
+          "enum": ["saudi", "expat"]
+        },
+        "idNumber": {
+          "type": "string"
+        },
+        "gosiRegistered": {
+          "type": "boolean"
+        },
+        "insuranceExpiry": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "name", "role", "department", "salary", "joinDate", "nationality", "idNumber", "gosiRegistered"]
+    },
+    "ExpenseRequest": {
+      "title": "Expense Request",
+      "description": "Corporate expense request or reimbursement voucher",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "date": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "submittedBy": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "title", "amount", "date", "category", "status", "submittedBy"]
+    },
+    "CRMClient": {
+      "title": "CRM Client Detail",
+      "description": "Client dossier and sales pipeline deal registration",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "stage": {
+          "type": "string",
+          "enum": ["lead", "contacted", "proposal", "won", "lost"]
+        },
+        "dealValue": {
+          "type": "number"
+        },
+        "notes_ar": {
+          "type": "string"
+        },
+        "notes_en": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "name", "email", "phone", "stage", "dealValue"]
+    }
+  },
+  "firestore": {
+    "/documents/{documentId}": {
+      "schema": "GovDocument",
+      "description": "Mawared Government compliance and registration document tracking"
+    },
+    "/employees/{employeeId}": {
+      "schema": "Employee",
+      "description": "Mawared Corporate employee file registry"
+    },
+    "/expenses/{expenseId}": {
+      "schema": "ExpenseRequest",
+      "description": "Mawared Financial and licensing voucher approvals list"
+    },
+    "/crm/{clientId}": {
+      "schema": "CRMClient",
+      "description": "Mawared CRM Business development opportunities and pipelines"
+    }
+  }
+}

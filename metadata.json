@@ -1,0 +1,8 @@
+{
+  "name": "Remix: Mawared - Saudi ERP",
+  "description": "نظام موارد متكامل لإدارة وتحليل الوثائق الحكومية السعودية، العمليات اليومية، والمكتب الذكي للعمل.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

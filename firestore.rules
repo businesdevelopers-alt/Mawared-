@@ -1,0 +1,118 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety net default-deny catch-all rule
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(existingData) {
+      return isSignedIn() && existingData.ownerId == request.auth.uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Entity Schema Validation Helpers
+
+    function isValidGovDocument(data) {
+      return data.keys().hasAll(['id', 'type', 'title', 'docNumber', 'expiryDate', 'status', 'ownerId'])
+        && data.keys().size() <= 11
+        && data.id is string && data.id.size() <= 128
+        && data.type is string && data.type.size() <= 100
+        && data.title is string && data.title.size() <= 500
+        && data.docNumber is string && data.docNumber.size() <= 100
+        && data.expiryDate is string && data.expiryDate.size() <= 30
+        && data.status is string && (data.status == 'active' || data.status == 'warning' || data.status == 'expired')
+        && data.ownerId == request.auth.uid;
+    }
+
+    function isValidEmployee(data) {
+      return data.keys().hasAll(['id', 'name', 'role', 'department', 'salary', 'joinDate', 'nationality', 'idNumber', 'gosiRegistered', 'ownerId'])
+        && data.keys().size() <= 13
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 200
+        && data.role is string && data.role.size() <= 200
+        && data.department is string && data.department.size() <= 200
+        && data.salary is number && data.salary >= 0
+        && data.joinDate is string && data.joinDate.size() <= 30
+        && data.nationality is string && (data.nationality == 'saudi' || data.nationality == 'expat')
+        && data.idNumber is string && data.idNumber.size() <= 100
+        && data.gosiRegistered is bool
+        && data.ownerId == request.auth.uid;
+    }
+
+    function isValidExpenseRequest(data) {
+      return data.keys().hasAll(['id', 'title', 'amount', 'date', 'category', 'status', 'submittedBy', 'ownerId'])
+        && data.keys().size() <= 10
+        && data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 500
+        && data.amount is number && data.amount >= 0
+        && data.date is string && data.date.size() <= 30
+        && data.category is string && data.category.size() <= 100
+        && data.status is string && (data.status == 'pending' || data.status == 'approved' || data.status == 'rejected')
+        && data.submittedBy is string && data.submittedBy.size() <= 200
+        && data.ownerId == request.auth.uid;
+    }
+
+    function isValidCRMClient(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'phone', 'stage', 'dealValue', 'ownerId'])
+        && data.keys().size() <= 11
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 200
+        && data.email is string && data.email.size() <= 200
+        && data.phone is string && data.phone.size() <= 100
+        && data.stage is string && (data.stage == 'lead' || data.stage == 'contacted' || data.stage == 'proposal' || data.stage == 'won' || data.stage == 'lost')
+        && data.dealValue is number && data.dealValue >= 0
+        && data.ownerId == request.auth.uid;
+    }
+
+    // Documents Collection Rules
+    match /documents/{documentId} {
+      allow create: if isSignedIn() && isValidId(documentId) && isValidGovDocument(request.resource.data);
+      allow read: if isSignedIn() && isOwner(resource.data);
+      allow update: if isSignedIn() && isOwner(resource.data) && isValidGovDocument(request.resource.data)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if isSignedIn() && isOwner(resource.data);
+    }
+
+    // Employees Collection Rules
+    match /employees/{employeeId} {
+      allow create: if isSignedIn() && isValidId(employeeId) && isValidEmployee(request.resource.data);
+      allow read: if isSignedIn() && isOwner(resource.data);
+      allow update: if isSignedIn() && isOwner(resource.data) && isValidEmployee(request.resource.data)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if isSignedIn() && isOwner(resource.data);
+    }
+
+    // Expense Requests Collection Rules
+    match /expenses/{expenseId} {
+      allow create: if isSignedIn() && isValidId(expenseId) && isValidExpenseRequest(request.resource.data);
+      allow read: if isSignedIn() && isOwner(resource.data);
+      allow update: if isSignedIn() && isOwner(resource.data) && isValidExpenseRequest(request.resource.data)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if isSignedIn() && isOwner(resource.data);
+    }
+
+    // CRM Clients Collection Rules
+    match /crm/{clientId} {
+      allow create: if isSignedIn() && isValidId(clientId) && isValidCRMClient(request.resource.data);
+      allow read: if isSignedIn() && isOwner(resource.data);
+      allow update: if isSignedIn() && isOwner(resource.data) && isValidCRMClient(request.resource.data)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if isSignedIn() && isOwner(resource.data);
+    }
+
+  }
+}
